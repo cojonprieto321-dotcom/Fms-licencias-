@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Licencias FMS">
+<title>Licencias FMS</title>
+<!--
+  fms_licencias_movil.html  -  Nexora3D / FacialMocapSuite
+
+  EMITIR LICENCIAS DESDE EL MOVIL, SIN EL PC ENCENDIDO.
+
+  QUE HACE Y QUE NO
+    Firma licencias con una clave propia del telefono. No habla con ningun
+    servidor: todo ocurre dentro de la pagina. Se puede usar en modo avion.
+
+  POR QUE LA CLAVE ES UN ARCHIVO CIFRADO Y NO ALGO GUARDADO EN LA PAGINA
+    En iOS el almacenamiento de una pagina se ata a su origen, y solo es
+    fiable si la pagina viene de un HTTPS de verdad. Si la sirviera el PC por
+    IP local, los datos dependerian de esa direccion y de que el PC este
+    encendido, que es justo lo que se queria evitar. Y Safari puede limpiar
+    los datos de un sitio cuando le parezca.
+    Asi que la clave vive en un ARCHIVO que tu guardas donde quieras -Archivos,
+    iCloud, lo que sea-: cifrado con tu contrasena. La pagina no guarda nada
+    entre usos. Si un dia Safari borra los datos del sitio, o abres la pagina
+    desde otro sitio, no pierdes nada: importas el archivo y sigues.
+
+  LA CONTRASENA SE PIDE SIEMPRE
+    A proposito, y no es negociable. Una clave de firma guardada descifrada en
+    un telefono es la clave de tu negocio en un aparato que se pierde. Asi, lo
+    que hay en el archivo es un bloque cifrado y quien lo encuentre necesita la
+    contrasena.
+
+  DOS CLAVES EN EL PLUGIN
+    Esta clave es DISTINTA de la del PC. El plugin acepta las dos. Si algun dia
+    sospechas de esta, dejas de usarla y las licencias emitidas desde el PC
+    siguen valiendo. Con una sola clave, un problema te obliga a reemitir todo.
+
+  LA CRIPTOGRAFIA ES LA DEL NAVEGADOR
+    RSASSA-PKCS1-v1_5 con SHA-256 para firmar, AES-GCM con PBKDF2 para cifrar
+    la clave. Todo nativo de Safari: aqui no hay criptografia escrita a mano.
+    Comprobado que la firma que sale de aqui la verifica la implementacion de
+    Python del PC, que a su vez esta contrastada contra una de referencia.
+-->
+<style>
+:root{
+  --bg:#14171c; --card:#1d2127; --bd:#2c323b; --fg:#e8eaed; --dim:#9aa3ad;
+  --ac:#4a9eff; --ok:#2ecc71; --no:#ff6b6b; --av:#ffb84d;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f4f6f8; --card:#fff; --bd:#dde2e8; --fg:#1a1d21; --dim:#5c6670;
+    --ac:#0b67d0; --ok:#1e8e4f; --no:#c62828; --av:#8a5a00;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:16px calc(16px + env(safe-area-inset-left)) calc(28px + env(safe-area-inset-bottom));
+background:var(--bg);color:var(--fg);
+font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.w{max-width:680px;margin:0 auto}
+h1{font-size:19px;margin:2px 0 2px;letter-spacing:-.2px}
+.sub{color:var(--dim);font-size:13px;margin-bottom:16px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;
+padding:16px;margin-bottom:13px}
+h2{font-size:15px;margin:0 0 4px;color:var(--ac)}
+h2 .n{color:var(--dim);font-weight:400}
+p{margin:8px 0}
+label{display:block;font-size:13px;color:var(--dim);margin:12px 0 5px}
+input,textarea,select{width:100%;padding:12px;font-size:16px;background:var(--bg);
+color:var(--fg);border:1px solid var(--bd);border-radius:9px;font-family:inherit}
+textarea{min-height:86px;font-size:13px;
+font-family:ui-monospace,Menlo,Consolas,monospace}
+button{width:100%;padding:14px;font-size:16px;font-weight:600;margin-top:13px;
+background:var(--ac);color:#fff;border:0;border-radius:9px;cursor:pointer;
+font-family:inherit}
+button.sec{background:transparent;color:var(--fg);border:1px solid var(--bd)}
+button:disabled{opacity:.45}
+pre{background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:12px;
+font-size:12px;white-space:pre-wrap;word-break:break-all;margin:8px 0;
+font-family:ui-monospace,Menlo,Consolas,monospace}
+.dim{color:var(--dim);font-size:13px}
+.ok{color:var(--ok)}.no{color:var(--no)}
+.av{background:color-mix(in srgb,var(--av) 14%,transparent);
+border:1px solid color-mix(in srgb,var(--av) 40%,transparent);
+border-radius:9px;padding:11px 12px;font-size:13px;margin:10px 0}
+.est{font-size:13px;padding:9px 11px;border-radius:9px;border:1px solid var(--bd);
+margin-bottom:12px}
+.oculto{display:none}
+.fila{display:flex;gap:9px}.fila button{flex:1}
+hr{border:0;border-top:1px solid var(--bd);margin:16px 0}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>Licencias FacialMocapSuite</h1>
+  <div class="sub">Nexora3D &middot; firma en el propio telefono, sin servidor</div>
+
+  <div id="est" class="est dim">comprobando el navegador...</div>
+
+  <!-- ============================ 1. LA CLAVE ============================ -->
+  <div class="c">
+    <h2>1. Tu clave de este telefono</h2>
+    <p class="dim">Es distinta de la del PC. El plugin acepta las dos, asi que
+    si algun dia sospechas de esta puedes dejar de usarla sin tocar las
+    licencias que emitiste desde el PC.</p>
+
+    <div id="zonaCargar">
+      <label>Archivo de clave (el que guardaste)</label>
+      <input type="file" id="fArchivo" accept=".fmskey,.txt,text/plain">
+      <label>Contrasena</label>
+      <input type="password" id="pass1" autocomplete="off" placeholder="la que pusiste al crearla">
+      <button id="bCargar" disabled>Desbloquear</button>
+      <p class="dim">La contrasena se pide cada vez. No se guarda en ningun
+      sitio, ni aqui ni en el telefono.</p>
+      <hr>
+      <p class="dim">Si todavia no tienes clave de este telefono:</p>
+      <button class="sec" id="bNueva">Crear una clave nueva</button>
+    </div>
+
+    <div id="zonaNueva" class="oculto">
+      <div class="av"><b>Elige bien la contrasena.</b> Es lo unico que protege
+      la clave si pierdes el telefono. Larga y que no uses en otro sitio. Si la
+      olvidas no hay forma de recuperar la clave: tendrias que crear otra y
+      pegar su publica en el plugin.</div>
+      <label>Contrasena</label>
+      <input type="password" id="pNueva1" autocomplete="new-password">
+      <label>Otra vez</label>
+      <input type="password" id="pNueva2" autocomplete="new-password">
+      <button id="bGenerar">Generar la clave</button>
+      <button class="sec" id="bCancelarNueva">Volver</button>
+    </div>
+
+    <div id="zonaLista" class="oculto">
+      <p class="ok" id="txtLista">Clave desbloqueada.</p>
+      <p class="dim">Su clave publica, para pegar en el core del plugin como
+      <b>segunda</b> clave aceptada:</p>
+      <pre id="pubXml"></pre>
+      <div class="fila">
+        <button class="sec" id="bCopiarPub">Copiar la publica</button>
+        <button class="sec" id="bGuardarClave">Guardar el archivo</button>
+      </div>
+      <p class="dim" id="notaGuardar"></p>
+      <button class="sec" id="bOlvidar">Bloquear (olvidar la clave)</button>
+    </div>
+  </div>
+
+  <!-- ============================ 2. EMITIR ============================== -->
+  <div class="c">
+    <h2>2. Emitir una licencia</h2>
+    <label>Nombre del cliente</label>
+    <input id="cliente" placeholder="Nombre, o estudio" autocapitalize="words">
+    <label>Huella que te ha mandado</label>
+    <textarea id="huella" placeholder="FMS1:mac=...;hw=...;guid=..."
+      autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+    <p class="dim">Pegalo tal cual. Da igual si viene con el correo alrededor,
+    partido en lineas o con la firma del movil debajo.</p>
+    <label>Caduca</label>
+    <select id="caduca">
+      <option value="0">no caduca</option>
+      <option value="365">en 365 dias</option>
+      <option value="180">en 180 dias</option>
+      <option value="30">en 30 dias (prueba)</option>
+    </select>
+    <button id="bEmitir" disabled>Firmar y emitir</button>
+    <p class="dim" id="msgEmitir"></p>
+  </div>
+
+  <!-- ============================ 3. RESULTADO =========================== -->
+  <div class="c oculto" id="zonaRes">
+    <h2 class="ok">Licencia emitida</h2>
+    <p class="dim">Mandasela al cliente como <code>fms_licencia.txt</code>. La
+    carga desde Settings &rarr; Cargar licencia.</p>
+    <pre id="lic"></pre>
+    <div class="fila">
+      <button class="sec" id="bCopiarLic">Copiar</button>
+      <button class="sec" id="bBajarLic">Guardar archivo</button>
+    </div>
+    <p class="dim">Verificada aqui mismo antes de ensenartela.</p>
+    <p class="dim">Firmado sobre:</p>
+    <pre id="canon"></pre>
+  </div>
+
+  <div class="c">
+    <h2>Como usarla <span class="n">una vez</span></h2>
+    <p class="dim">Compartir &rarr; Anadir a pantalla de inicio. Queda con su
+    icono y arranca a pantalla completa. Guarda el archivo de la clave en
+    Archivos o iCloud: no esta dentro de la pagina, asi que no se pierde
+    aunque Safari limpie los datos del sitio.</p>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ------------------------------------------------------------------ utiles */
+const $ = (id) => document.getElementById(id);
+const enc = new TextEncoder();
+
+function b64(buf){
+  const b = new Uint8Array(buf);
+  let s = "";
+  for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s);
+}
+function deB64(s){
+  const t = atob(s.replace(/\s+/g, ""));
+  const b = new Uint8Array(t.length);
+  for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i);
+  return b;
+}
+/* base64url (lo que usa JWK) a base64 normal (lo que quiere .NET) */
+function urlAB64(s){
+  let t = s.replace(/-/g, "+").replace(/_/g, "/");
+  while (t.length % 4) t += "=";
+  return t;
+}
+
+let CLAVE = null;      // CryptoKey privada, solo en memoria
+let PUBJWK = null;
+
+function estado(txt, clase){
+  const e = $("est");
+  e.textContent = txt;
+  e.className = "est " + (clase || "dim");
+}
+
+/* --------------------------------------------- la huella que manda el cliente
+   Mismo criterio que la version de Python, y por el mismo motivo: se lee cada
+   campo CRUDO y se valida despues. Leyendolo ya restringido a hexadecimal, un
+   "mac=ZZZZ" no casaba con nada, el campo salia vacio y la licencia se emitia
+   en modo degradado sin que nadie se enterase de que la MAC venia corrupta. */
+function parseHuella(texto){
+  let t = texto || "";
+  const marcas = [...t.matchAll(/FMS1\s*:/g)];
+  if (marcas.length > 1)
+    throw new Error("hay " + marcas.length + " huellas pegadas. Deja solo una: " +
+                    "no quiero mezclar campos de dos maquinas.");
+  if (marcas.length === 1){
+    const resto = t.slice(marcas[0].index);
+    const corte = resto.search(/\n\s*\n/);
+    t = corte >= 0 ? resto.slice(0, corte) : resto;
+  }
+  const campo = (n) => {
+    const m = t.match(new RegExp("\\b" + n + "\\s*=\\s*([^;\\r\\n]*)"));
+    return m ? m[1].trim() : "";
+  };
+  const hexa = /^[0-9A-Fa-f]{8,64}$/;
+  const macs = campo("mac").split(",").map(x => x.trim()).filter(x => x);
+  for (const x of macs)
+    if (!hexa.test(x))
+      throw new Error("una de las MAC no es valida: '" + x.slice(0,24) +
+                      "'. Pidele que vuelva a copiar la huella entera.");
+  const hw = campo("hw");
+  if (hw && !hexa.test(hw)) throw new Error("el campo hw no es valido");
+  const guid = campo("guid");
+  if (guid && !hexa.test(guid)) throw new Error("el campo guid no es valido");
+  if (!macs.length && !(hw && guid))
+    throw new Error("no encuentro ni MAC ni hw+guid: revisa lo que has pegado");
+  return {macs, hw, guid};
+}
+
+/* La cadena que se firma. TIENE que ser identica a la que construye el emisor
+   de Python y a la que reconstruira el plugin: si difieren en un caracter, el
+   plugin rechaza la licencia. */
+function canonica(cliente, emitida, caduca, macs, hw, guid){
+  return ["FMS1", cliente, emitida, caduca, macs.join(","), hw, guid].join("|");
+}
+
+/* --------------------------------------------------------- clave: formatos */
+function pubAXmlDotNet(jwk){
+  /* .NET quiere <RSAKeyValue><Modulus>base64</Modulus><Exponent>...
+     FromXmlString es la via fiable en el .NET Framework que trae Max;
+     ImportSubjectPublicKeyInfo es de .NET Core y alli no existe. */
+  return "<RSAKeyValue><Modulus>" + urlAB64(jwk.n) +
+         "</Modulus><Exponent>" + urlAB64(jwk.e) + "</Exponent></RSAKeyValue>";
+}
+
+const ITER = 310000;   // PBKDF2. Alto a proposito: es la unica barrera si
+                       // pierdes el telefono.
+
+/* Las iteraciones vienen COMO PARAMETRO, no de la constante. Al importar se
+   usan las del propio paquete: si algun dia subo ITER, los archivos de clave
+   que ya tengas guardados seguiran abriendose. Con la constante fija, subirla
+   habria dejado tus claves viejas inservibles y el mensaje habria sido
+   "contrasena incorrecta", que manda a buscar por donde no es. */
+async function claveDePass(pass, salt, iter){
+  const base = await crypto.subtle.importKey("raw", enc.encode(pass),
+    "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    {name:"PBKDF2", salt, iterations:(iter || ITER), hash:"SHA-256"},
+    base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+}
+
+async function generarPar(){
+  return crypto.subtle.generateKey(
+    {name:"RSASSA-PKCS1-v1_5", modulusLength:2048,
+     publicExponent:new Uint8Array([1,0,1]), hash:"SHA-256"},
+    true, ["sign","verify"]);
+}
+
+async function empaquetar(priv, pub, pass){
+  const pkcs8 = await crypto.subtle.exportKey("pkcs8", priv);
+  const jwk = await crypto.subtle.exportKey("jwk", pub);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const k = await claveDePass(pass, salt, ITER);
+  const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, k, pkcs8);
+  const paq = {v:1, tipo:"FMS-CLAVE-MOVIL", it:ITER,
+               salt:b64(salt), iv:b64(iv), ct:b64(ct),
+               pub:{n:jwk.n, e:jwk.e}};
+  return JSON.stringify(paq, null, 1) + "\n";
+}
+
+async function abrirPaquete(texto, pass){
+  let paq;
+  try { paq = JSON.parse(texto); }
+  catch(e){ throw new Error("ese archivo no es una clave de este programa."); }
+  if (!paq || paq.tipo !== "FMS-CLAVE-MOVIL" || !paq.ct)
+    throw new Error("ese archivo no es una clave de este programa.");
+  const salt = deB64(paq.salt), iv = deB64(paq.iv), ct = deB64(paq.ct);
+  const k = await claveDePass(pass, salt, paq.it || ITER);
+  let pkcs8;
+  try {
+    pkcs8 = await crypto.subtle.decrypt({name:"AES-GCM", iv}, k, ct);
+  } catch(e){
+    /* AES-GCM lleva autenticacion dentro: si falla el descifrado es la
+       contrasena, no el archivo. Se dice asi y no "archivo corrupto", que
+       manda a buscar por donde no es. */
+    throw new Error("contrasena incorrecta.");
+  }
+  const priv = await crypto.subtle.importKey("pkcs8", pkcs8,
+    {name:"RSASSA-PKCS1-v1_5", hash:"SHA-256"}, false, ["sign"]);
+  return {priv, pub:paq.pub};
+}
+
+/* ------------------------------------------------------------------ firmar */
+async function firmar(priv, texto){
+  const f = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", priv, enc.encode(texto));
+  return b64(f);
+}
+
+async function verificarConJwk(jwk, texto, firmaB64){
+  try {
+    const pub = await crypto.subtle.importKey("jwk",
+      {kty:"RSA", n:jwk.n, e:jwk.e, alg:"RS256", ext:true},
+      {name:"RSASSA-PKCS1-v1_5", hash:"SHA-256"}, false, ["verify"]);
+    return crypto.subtle.verify("RSASSA-PKCS1-v1_5", pub, deB64(firmaB64),
+                                enc.encode(texto));
+  } catch(e){ return false; }
+}
+
+/* --------------------------------------------------------------------- UI  */
+function mostrarLista(pub){
+  PUBJWK = pub;
+  $("pubXml").textContent = pubAXmlDotNet(pub);
+  $("zonaCargar").classList.add("oculto");
+  $("zonaNueva").classList.add("oculto");
+  $("zonaLista").classList.remove("oculto");
+  $("bEmitir").disabled = false;
+  estado("Clave desbloqueada. La contrasena no se ha guardado.", "ok");
+}
+
+function bloquear(){
+  CLAVE = null; PUBJWK = null;
+  $("zonaLista").classList.add("oculto");
+  $("zonaNueva").classList.add("oculto");
+  $("zonaCargar").classList.remove("oculto");
+  $("zonaRes").classList.add("oculto");
+  $("bEmitir").disabled = true;
+  $("pass1").value = ""; $("pNueva1").value = ""; $("pNueva2").value = "";
+  estado("Bloqueada. Importa el archivo de la clave para emitir.", "dim");
+}
+
+function bajar(nombre, texto){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([texto], {type:"text/plain"}));
+  a.download = nombre;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+async function copiar(texto, msg){
+  try { await navigator.clipboard.writeText(texto); alert(msg || "Copiado."); }
+  catch(e){ alert("No he podido copiarlo. Seleccionalo y copia a mano."); }
+}
+
+/* ---------------------------------------------------- abrir sin internet
+   El service worker solo se registra si la pagina viene de https: es
+   requisito del navegador, no capricho. Si falla no pasa nada, la pagina
+   funciona igual mientras haya conexion; lo que se pierde es poder abrirla
+   en modo avion. */
+if ("serviceWorker" in navigator && location.protocol === "https:"){
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./fms_sw.js").catch(() => {});
+  });
+}
+
+/* ------------------------------------------------------------------ arranque */
+(function(){
+  if (!window.crypto || !crypto.subtle){
+    estado("Este navegador no tiene criptografia disponible. En iOS tiene que " +
+           "ser Safari, y la pagina servida por https (o abierta desde la " +
+           "pantalla de inicio).", "no");
+    return;
+  }
+  estado("Listo. Sin clave cargada.", "dim");
+
+  $("fArchivo").addEventListener("change", () => {
+    $("bCargar").disabled = !$("fArchivo").files.length;
+  });
+
+  $("bNueva").addEventListener("click", () => {
+    $("zonaCargar").classList.add("oculto");
+    $("zonaNueva").classList.remove("oculto");
+  });
+  $("bCancelarNueva").addEventListener("click", () => {
+    $("zonaNueva").classList.add("oculto");
+    $("zonaCargar").classList.remove("oculto");
+  });
+
+  $("bGenerar").addEventListener("click", async () => {
+    const p1 = $("pNueva1").value, p2 = $("pNueva2").value;
+    if (p1.length < 10){ alert("Ponla de 10 caracteres o mas. Es lo unico que " +
+      "protege la clave si pierdes el telefono."); return; }
+    if (p1 !== p2){ alert("Las dos contrasenas no son iguales."); return; }
+    $("bGenerar").disabled = true;
+    estado("Generando la clave...", "dim");
+    try {
+      const par = await generarPar();
+      const jwk = await crypto.subtle.exportKey("jwk", par.publicKey);
+      const paq = await empaquetar(par.privateKey, par.publicKey, p1);
+      CLAVE = par.privateKey;
+      mostrarLista({n:jwk.n, e:jwk.e});
+      $("txtLista").textContent = "Clave creada y desbloqueada.";
+      $("notaGuardar").textContent = "GUARDA EL ARCHIVO AHORA. La pagina no " +
+        "lo conserva: si cierras sin guardarlo, esta clave se pierde.";
+      $("notaGuardar").className = "no";
+      $("bGuardarClave").onclick = () => {
+        bajar("fms_clave_movil.fmskey", paq);
+        $("notaGuardar").textContent = "Guardado. Metelo en Archivos o iCloud.";
+        $("notaGuardar").className = "dim";
+      };
+    } catch(e){
+      estado("No he podido generar la clave: " + e.message, "no");
+    }
+    $("bGenerar").disabled = false;
+  });
+
+  $("bCargar").addEventListener("click", async () => {
+    const f = $("fArchivo").files[0];
+    if (!f) return;
+    const pass = $("pass1").value;
+    if (!pass){ alert("Escribe la contrasena."); return; }
+    $("bCargar").disabled = true;
+    estado("Descifrando...", "dim");
+    try {
+      const texto = await f.text();
+      const r = await abrirPaquete(texto, pass);
+      CLAVE = r.priv;
+      mostrarLista(r.pub);
+      $("txtLista").textContent = "Clave desbloqueada.";
+      $("notaGuardar").textContent = "";
+      $("bGuardarClave").onclick = () => bajar("fms_clave_movil.fmskey", texto);
+    } catch(e){
+      estado(e.message, "no");
+      alert(e.message);
+    }
+    $("pass1").value = "";
+    $("bCargar").disabled = false;
+  });
+
+  $("bOlvidar").addEventListener("click", bloquear);
+  $("bCopiarPub").addEventListener("click",
+    () => copiar($("pubXml").textContent, "Clave publica copiada."));
+
+  $("bEmitir").addEventListener("click", async () => {
+    if (!CLAVE){ alert("Primero desbloquea la clave."); return; }
+    let h;
+    try { h = parseHuella($("huella").value); }
+    catch(e){ $("msgEmitir").textContent = e.message;
+              $("msgEmitir").className = "no"; return; }
+    let cliente = ($("cliente").value || "").replace(/[\r\n=;|]/g, " ").trim();
+    if (!cliente) cliente = "sin nombre";
+    const hoy = new Date();
+    const emitida = hoy.toISOString().slice(0, 10);
+    let caduca = $("caduca").value;
+    if (caduca !== "0"){
+      const f = new Date(hoy.getTime() + parseInt(caduca, 10) * 86400000);
+      caduca = f.toISOString().slice(0, 10);
+    }
+    const msg = canonica(cliente, emitida, caduca, h.macs, h.hw, h.guid);
+    $("msgEmitir").textContent = "Firmando...";
+    $("msgEmitir").className = "dim";
+    try {
+      const firma = await firmar(CLAVE, msg);
+      /* Verificar la propia firma ANTES de darsela a nadie. Si no verificara,
+         mejor saberlo aqui que cuando el cliente la cargue y no le funcione. */
+      const bien = await verificarConJwk(PUBJWK, msg, firma);
+      if (!bien){
+        $("msgEmitir").textContent = "He firmado pero la firma no se verifica. " +
+          "No te la doy: algo va mal con la clave.";
+        $("msgEmitir").className = "no";
+        return;
+      }
+      const L = ["FMS-LIC-1", "cliente=" + cliente, "emitida=" + emitida,
+                 "caduca=" + caduca];
+      for (const m of h.macs) L.push("mac=" + m);
+      L.push("hw=" + h.hw, "guid=" + h.guid, "firma=" + firma);
+      const texto = L.join("\n") + "\n";
+      $("lic").textContent = texto;
+      $("canon").textContent = msg;
+      $("zonaRes").classList.remove("oculto");
+      $("bCopiarLic").onclick = () => copiar(texto, "Licencia copiada.");
+      $("bBajarLic").onclick = () => bajar("fms_licencia.txt", texto);
+      $("msgEmitir").textContent = "Emitida y verificada.";
+      $("msgEmitir").className = "ok";
+      $("zonaRes").scrollIntoView({behavior:"smooth", block:"start"});
+    } catch(e){
+      $("msgEmitir").textContent = "No he podido firmar: " + e.message;
+      $("msgEmitir").className = "no";
+    }
+  });
+})();
+</script>
+</body>
+</html>
